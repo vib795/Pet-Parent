@@ -1,0 +1,39 @@
+# SwiftFormat configuration file
+--swiftversion 5.9
+
+# Format options
+--indent 4
+--indentcase false
+--trimwhitespace always
+--commas inline
+--decimalgrouping 3,6
+--exponentgrouping disabled
+--fractiongrouping disabled
+--hexgrouping 4,8
+--hexliteralcase lowercase
+--octalgrouping 4,8
+--binarygrouping 4,8
+--ifdef no-indent
+--stripunusedargs closure-only
+--self remove
+--importgrouping testable-bottom
+--patternlet inline
+--elseposition same-line
+--guardelse same-line
+--wraparguments before-first
+--wrapparameters before-first
+--wrapcollections before-first
+--closingparen balanced
+--semicolons never
+--redundanttype inferred
+--modifierorder
+--typeattributes prev-line
+--varattributes same-line
+
+# File options
+--exclude ios/PetParentApp/.build,ios/PetParentApp/DerivedData,Pods
+
+# Rules
+--enable isEmpty
+--enable sortedImports
+--enable duplicateImports

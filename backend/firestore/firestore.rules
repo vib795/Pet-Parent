@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update, delete: if isOwner(userId);
+    }
+
+    // Lost posts collection
+    match /lostPosts/{postId} {
+      allow read: if true; // Public read for everyone to see alerts
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'active';
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+      allow delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Found posts collection
+    match /foundPosts/{postId} {
+      allow read: if true; // Public read
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid;
+      allow update, delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+
+    // Sightings subcollection
+    match /lostPosts/{postId}/sightings/{sightingId} {
+      allow read: if true; // Anyone can read sightings
+      allow create: if isSignedIn(); // Any authenticated user can report sighting
+      allow update, delete: if false; // Sightings are immutable
+    }
+
+    // User FCM tokens (for push notifications)
+    match /fcmTokens/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+  }
+}

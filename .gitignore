@@ -1,0 +1,101 @@
+# Xcode
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+*.xcworkspace/*
+!*.xcworkspace/contents.xcworkspacedata
+!*.xcworkspace/xcshareddata/
+
+# Build products
+build/
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# CocoaPods
+Pods/
+*.xcworkspace
+
+# Carthage
+Carthage/Build/
+
+# Accio
+Dependencies/
+.accio/
+
+# fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+fastlane/README.md
+
+# Code Injection
+iOSInjectionProject/
+
+# Xcode - User settings
+xcuserdata/
+
+# macOS
+.DS_Store
+
+# Firebase
+GoogleService-Info.plist
+google-services.json
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Backend
+backend/functions/node_modules/
+backend/functions/lib/
+backend/.firebase/
+backend/.runtimeconfig.json
+backend/firebase-debug.log
+backend/firestore-debug.log
+backend/ui-debug.log
+backend/*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Test coverage
+*.gcov
+*.gcda
+*.gcno
+coverage/
+.coverage
+
+# Debug
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+
+# Secrets
+*.key
+*.p8
+*.p12
+*.mobileprovision
+credentials.json
+service-account.json
+
+# Build artifacts
+*.app
+*.ipa
+*.xcarchive

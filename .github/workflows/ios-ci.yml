@@ -1,0 +1,114 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build-and-test:
+    name: Build and Test
+    runs-on: macos-14
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Set up Xcode
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: '15.2'
+
+    - name: Cache Swift Package Manager
+      uses: actions/cache@v3
+      with:
+        path: |
+          ios/PetParentApp/.build
+          ~/Library/Developer/Xcode/DerivedData
+        key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+        restore-keys: |
+          ${{ runner.os }}-spm-
+
+    - name: Install dependencies
+      run: |
+        cd ios/PetParentApp
+        # If using CocoaPods
+        # pod install
+        # If using SPM, dependencies are resolved automatically
+
+    - name: SwiftLint
+      run: |
+        cd ios/PetParentApp
+        if which swiftlint >/dev/null; then
+          swiftlint
+        else
+          echo "SwiftLint not installed, skipping..."
+        fi
+
+    - name: Build
+      run: |
+        cd ios/PetParentApp
+        xcodebuild clean build \
+          -scheme PetParentApp \
+          -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.2' \
+          -configuration Debug \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          | xcpretty && exit ${PIPESTATUS[0]}
+
+    - name: Run Unit Tests
+      run: |
+        cd ios/PetParentApp
+        xcodebuild test \
+          -scheme PetParentApp \
+          -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.2' \
+          -configuration Debug \
+          -enableCodeCoverage YES \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          | xcpretty && exit ${PIPESTATUS[0]}
+
+    - name: Run UI Tests
+      run: |
+        cd ios/PetParentApp
+        xcodebuild test \
+          -scheme PetParentApp \
+          -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.2' \
+          -configuration Debug \
+          -only-testing:PetParentAppUITests \
+          CODE_SIGN_IDENTITY="" \
+          CODE_SIGNING_REQUIRED=NO \
+          | xcpretty && exit ${PIPESTATUS[0]}
+
+    - name: Generate Code Coverage Report
+      if: success()
+      run: |
+        cd ios/PetParentApp
+        xcov \
+          --scheme PetParentApp \
+          --output_directory coverage \
+          --minimum_coverage_percentage 60
+
+    - name: Upload Coverage Reports
+      if: success()
+      uses: actions/upload-artifact@v3
+      with:
+        name: coverage-report
+        path: ios/PetParentApp/coverage
+
+  swiftlint:
+    name: SwiftLint
+    runs-on: macos-14
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Install SwiftLint
+      run: brew install swiftlint
+
+    - name: Run SwiftLint
+      run: |
+        cd ios/PetParentApp
+        swiftlint lint --reporter github-actions-logging
